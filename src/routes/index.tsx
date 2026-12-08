@@ -1,23 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { siteConfig } from "@/config/site";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: `${siteConfig.name} — início` },
+      { name: "description", content: siteConfig.description },
+      { property: "og:title", content: siteConfig.name },
+      { property: "og:description", content: siteConfig.description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <section className="mx-auto flex w-full max-w-5xl flex-col items-center px-6 py-28 text-center sm:py-36">
+      <p className="text-xs font-medium uppercase tracking-[0.25em] text-primary">
+        {siteConfig.tagline}
+      </p>
+      <h1 className="mt-4 font-display text-5xl font-semibold tracking-tight text-foreground sm:text-6xl">
+        {siteConfig.name}
+      </h1>
+      <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+        Base inicial do catálogo digital para distribuidoras de bebidas — estrutura pronta para
+        pedidos, gestão de entregas e integração futura com o ERP.
+      </p>
+    </section>
   );
 }

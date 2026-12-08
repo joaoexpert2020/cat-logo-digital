@@ -1,29 +1,32 @@
-# Welcome to your Lovable project
+# Catálogo Digital
 
-This project was built with [Lovable](https://lovable.dev).
+Catálogo digital para distribuidoras de bebidas, com pedidos e gestão de entregas,
+preparado para integração futura com um ERP desktop de banco de dados MariaDB.
 
-## Build with Lovable
+Esta é a estrutura base do projeto: apenas a página inicial, sem funcionalidades,
+banco de dados, autenticação ou integrações. O desenvolvimento posterior é feito
+diretamente no código-fonte, via GitHub.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Stack
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- React 19 + Vite + TypeScript
+- TanStack Start / TanStack Router (roteamento por arquivos em `src/routes`)
+- Tailwind CSS v4 (design system em `src/styles.css`)
+- shadcn/ui (`src/components/ui`)
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Desenvolvimento
 
 ```sh
 git clone <this-repository-url>
-cd <repository-name>
+cd catalogo-digital
 npm i
 npm run dev
 ```
 
-## Built with
+## Organização
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+- `src/routes/` — páginas (roteamento por arquivo; `__root.tsx` é o shell do app)
+- `src/components/` — componentes reutilizáveis (`ui/` = shadcn, `layout/` = cabeçalho/rodapé)
+- `src/config/` — metadados do site (`site.ts`)
+- `src/features/` — módulos de funcionalidade (ver `src/features/README.md`)
+- `src/lib/` — utilitários
