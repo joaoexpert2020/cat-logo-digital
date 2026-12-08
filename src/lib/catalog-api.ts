@@ -21,3 +21,13 @@ export const empresas = () => request<Empresa[]>('/rest/v1/empresas?select=id,no
 export const produtos = (empresa:string) => request<Produto[]>('/rest/v1/produtos?select=id,empresa_id,codigo_erp,descricao,categoria,unidade,preco_centavos,estoque,ativo,ativo_erp,imagem_url,descricao_comercial,categoria_comercial&empresa_id=eq.'+encodeURIComponent(empresa)+'&ativo=eq.true&ativo_erp=eq.true&order=descricao')
 export const criarPedido = (token:string, empresa:string, chave:string, endereco:string, itens:{produto_id:string;quantidade:number}[]) => request<string>('/rest/v1/rpc/criar_pedido',{method:'POST',body:JSON.stringify({p_empresa:empresa,p_chave:chave,p_endereco:endereco,p_itens:itens})},token)
 export const avancarPedido = (token:string,id:string,status:string,referencia:string|null=null,entregador:string|null=null) => request<void>('/rest/v1/rpc/avancar_pedido',{method:'POST',body:JSON.stringify({p_id:id,p_status:status,p_referencia:referencia,p_entregador:entregador})},token)
+
+export async function uploadImagem(token:string,empresa:string,file:File):Promise<string>{
+ const ext:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}
+ if(!ext[file.type]||file.size>5242880||!file.size)throw new Error('Selecione JPG, PNG ou WEBP de até 5 MB.')
+ const path=encodeURIComponent(empresa)+'/'+crypto.randomUUID()+'.'+ext[file.type]
+ const form=new FormData();form.append('file',file)
+ const res=await fetch(base+'/storage/v1/object/catalogo-imagens/'+path,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'x-upsert':'false'},body:form})
+ if(!res.ok)throw new Error('Não foi possível enviar a imagem ('+res.status+').')
+ return base+'/storage/v1/object/public/catalogo-imagens/'+path
+}
