@@ -1,6 +1,7 @@
+import { useCatalogSession } from '@/lib/session'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
-import { empresas, produtos, login, cadastro, sair, criarPedido, type Empresa, type Produto, type Session } from '@/lib/catalog-api'
+import { empresas, produtos, login, cadastro, sair, criarPedido, type Empresa, type Produto } from '@/lib/catalog-api'
 export const Route = createFileRoute('/')({component: Index})
 const money = (n:number) => (n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const normalize = (s:string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
@@ -11,7 +12,7 @@ function Index(){
  const [cart,setCart]=useState<Record<string,number>>({})
  const [query,setQuery]=useState('')
  const [category,setCategory]=useState('')
- const [session,setSession]=useState<Session|null>(null)
+ const [session,setSession]=useCatalogSession()
  const [email,setEmail]=useState('')
  const [password,setPassword]=useState('')
  const [address,setAddress]=useState('')
