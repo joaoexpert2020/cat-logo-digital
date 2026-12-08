@@ -1,0 +1,3 @@
+# Fluxo de pedidos — ERP somente leitura
+
+O catálogo recebe pedidos no banco próprio. O operador confere disponibilidade e preço no ERP e registra a venda pela interface habitual. O painel deve registrar a referência da venda ERP e o operador responsável, sem presumir confirmação automática. Pedidos cancelados ou divergentes exigem revisão. A entrega é gerenciada pelo catálogo. O agente local somente consulta produtos, preços e estoque. Nenhuma escrita no MariaDB é autorizada nesta fase. A futura automação depende de interface oficial ou homologação das regras de negócio. Não utilizar as cinco tabelas excluídas pelo responsável do projeto.
