@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { SiteFooter } from "@/components/layout/site-footer";
 import { siteConfig } from "@/config/site";
 
 function NotFoundComponent() {
@@ -136,7 +135,6 @@ function RootComponent() {
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </main>
-        <SiteFooter />
       </div>
     </QueryClientProvider>
   );
