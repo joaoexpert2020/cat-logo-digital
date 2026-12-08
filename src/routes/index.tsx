@@ -1,64 +1,41 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Search, ShoppingBag, Plus, Minus, Truck, Package, X } from "lucide-react";
-import { siteConfig } from "@/config/site";
-
-export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: siteConfig.name }, { name: "description", content: siteConfig.description }] }),
-  component: Index,
-});
-
-type Product = { id: number; name: string; category: string; unit: string; cents: number; symbol: string };
-const products: Product[] = [
-  { id: 1, name: "Água mineral 500 ml", category: "Águas", unit: "Unidade", cents: 200, symbol: "💧" },
-  { id: 2, name: "Refrigerante cola 2 L", category: "Refrigerantes", unit: "Unidade", cents: 999, symbol: "🥤" },
-  { id: 3, name: "Suco de laranja 1 L", category: "Sucos", unit: "Unidade", cents: 1190, symbol: "🍊" },
-  { id: 4, name: "Água mineral 500 ml", category: "Águas", unit: "Fardo com 12", cents: 1990, symbol: "💧" },
-  { id: 5, name: "Gelo 5 kg", category: "Gelo", unit: "Pacote", cents: 1500, symbol: "🧊" },
-  { id: 6, name: "Refrigerante guaraná 350 ml", category: "Refrigerantes", unit: "Caixa com 12", cents: 3990, symbol: "🥤" },
-];
-const categories = ["Todos", ...new Set(products.map(p => p.category))];
-const money = (cents: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
-const normalize = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-function Index() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("Todos");
-  const [cart, setCart] = useState<Record<number, number>>({});
-  const [open, setOpen] = useState(false);
-  const change = (id: number, delta: number) => setCart(old => ({ ...old, [id]: Math.max(0, (old[id] || 0) + delta) }));
-  const selected = products.filter(p => (cart[p.id] || 0) > 0);
-  const count = selected.reduce((sum, p) => sum + cart[p.id], 0);
-  const total = selected.reduce((sum, p) => sum + cart[p.id] * p.cents, 0);
-  const visible = products.filter(p => (category === "Todos" || p.category === category) && normalize(p.name + " " + p.unit).includes(normalize(query)));
-  return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="border-b bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5">
-          <div className="flex items-center gap-3"><div className="rounded-xl bg-emerald-800 p-3 text-white"><Package size={24}/></div><div><h1 className="text-xl font-bold">{siteConfig.name}</h1><p className="text-xs text-slate-500">Distribuidora de bebidas</p></div></div>
-          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 font-semibold text-white"><ShoppingBag size={18}/> Carrinho ({count})</button>
-        </div>
-      </div>
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        <section className="rounded-3xl bg-emerald-950 p-7 text-white sm:p-12">
-          <p className="mb-3 flex items-center gap-2 text-sm text-emerald-200"><Truck size={18}/> Catálogo e entregas</p>
-          <h2 className="max-w-xl text-3xl font-bold sm:text-5xl">Suas bebidas, em um só lugar.</h2>
-          <p className="mt-4 max-w-lg text-emerald-100">Escolha seus produtos e monte seu pedido com praticidade.</p>
-          <p className="mt-5 text-xs text-emerald-200">Ambiente demonstrativo • preços e produtos fictícios</p>
-        </section>
-        <label className="mt-6 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"><Search size={20} className="text-slate-500"/><input aria-label="Buscar produtos" placeholder="O que você está procurando?" value={query} onChange={e => setQuery(e.target.value)} className="w-full bg-transparent outline-none"/></label>
-        <nav aria-label="Categorias" className="my-5 flex gap-2 overflow-x-auto pb-2">{categories.map(c => <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)} className={"shrink-0 rounded-full px-4 py-2 text-sm font-medium " + (category === c ? "bg-emerald-800 text-white" : "border border-slate-200 bg-white")}>{c}</button>)}</nav>
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Produtos</h2><span className="text-sm text-slate-500">{visible.length} produtos</span></div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {visible.map(p => <article key={p.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
-            <div aria-hidden="true" className="flex aspect-square items-center justify-center rounded-xl bg-emerald-50 text-6xl">{p.symbol}</div>
-            <p className="mt-3 text-xs text-slate-500">{p.unit}</p><h3 className="mt-1 flex-1 font-semibold">{p.name}</h3><p className="my-3 text-lg font-bold text-emerald-800">{money(p.cents)}</p>
-            {(cart[p.id] || 0) > 0 ? <div className="flex items-center justify-between rounded-xl border border-emerald-200 p-1"><button type="button" aria-label={"Remover " + p.name} onClick={() => change(p.id,-1)} className="p-2"><Minus size={18}/></button><span>{cart[p.id]}</span><button type="button" aria-label={"Adicionar " + p.name} onClick={() => change(p.id,1)} className="p-2"><Plus size={18}/></button></div> : <button type="button" onClick={() => change(p.id,1)} className="flex items-center justify-center gap-1 rounded-xl bg-emerald-800 py-2.5 text-sm font-semibold text-white"><Plus size={16}/> Adicionar</button>}
-          </article>)}
-        </div>
-        {visible.length === 0 && <p className="py-12 text-center text-slate-500">Nenhum produto encontrado.</p>}
-        {open && <section aria-label="Carrinho" className="mt-6 rounded-2xl border bg-white p-5"><div className="flex justify-between"><h2 className="text-xl font-bold">Seu carrinho</h2><button type="button" aria-label="Fechar carrinho" onClick={() => setOpen(false)}><X/></button></div>{selected.length === 0 && <p className="py-5 text-slate-500">Seu carrinho está vazio.</p>}{selected.map(p => <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-b py-4"><div><p className="font-medium">{p.name}</p><p className="text-sm text-slate-500">{p.unit} · {cart[p.id]} × {money(p.cents)}</p></div><div className="flex items-center gap-3"><button type="button" aria-label={"Remover " + p.name} onClick={() => change(p.id,-1)}><Minus size={18}/></button><strong>{money(p.cents * cart[p.id])}</strong><button type="button" aria-label={"Adicionar " + p.name} onClick={() => change(p.id,1)}><Plus size={18}/></button></div></div>)}<div className="mt-4 flex justify-between text-lg font-bold"><span>Subtotal</span><span>{money(total)}</span></div><p className="mt-3 text-sm text-slate-500">Finalização de pedidos será disponibilizada após a integração.</p></section>}
-      </div>
-    </main>
-  );
+import { createFileRoute } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { empresas, produtos, login, cadastro, sair, criarPedido, type Empresa, type Produto, type Session } from '@/lib/catalog-api'
+export const Route = createFileRoute('/')({component: Index})
+const money = (n:number) => (n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+const normalize = (s:string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function Index(){
+ const [stores,setStores]=useState<Empresa[]>([])
+ const [store,setStore]=useState('')
+ const [items,setItems]=useState<Produto[]>([])
+ const [cart,setCart]=useState<Record<string,number>>({})
+ const [query,setQuery]=useState('')
+ const [category,setCategory]=useState('')
+ const [session,setSession]=useState<Session|null>(null)
+ const [email,setEmail]=useState('')
+ const [password,setPassword]=useState('')
+ const [address,setAddress]=useState('')
+ const [message,setMessage]=useState('')
+ const [loading,setLoading]=useState(true)
+ const [busy,setBusy]=useState(false)
+ const key=useRef('')
+ const lock=useRef(false)
+ useEffect(()=>{let live=true; empresas().then(v=>{if(live){setStores(v);setStore(v[0]?.id||'')}}).catch(()=>{if(live)setMessage('Não foi possível carregar as distribuidoras.')}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[])
+ useEffect(()=>{if(!store)return;let live=true;setItems([]);setCart({});setCategory('');key.current='';setLoading(true);produtos(store).then(v=>{if(live)setItems(v)}).catch(()=>{if(live)setMessage('Não foi possível carregar os produtos.')}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[store])
+ const selected=items.filter(p=>cart[p.id]>0)
+ const total=selected.reduce((s,p)=>s+p.preco_centavos*cart[p.id],0)
+ const change=(p:Produto,d:number)=>{key.current='';setCart(old=>({...old,[p.id]:Math.max(0,Math.min(1000,Math.floor(p.estoque??0),(old[p.id]||0)+d))}))}
+ async function auth(register:boolean){setBusy(true);setMessage('');try{if(register){await cadastro(email,password);setMessage('Cadastro solicitado. Confira seu e-mail e depois entre.')}else{setSession(await login(email,password));setMessage('Login realizado.')}setPassword('')}catch(e){setMessage((e as Error).message)}finally{setBusy(false)}}
+ async function checkout(){if(lock.current||!session||!selected.length||address.trim().length<5)return;lock.current=true;setBusy(true);setMessage('');try{if(!key.current)key.current=crypto.randomUUID();const id=await criarPedido(session.access_token,store,key.current,address,selected.map(p=>({produto_id:p.id,quantidade:cart[p.id]})));setCart({});key.current='';setMessage('Pedido recebido: '+id+'. Aguarde a confirmação da distribuidora.')}catch(e){setMessage((e as Error).message)}finally{lock.current=false;setBusy(false)}}
+ return <main className="min-h-screen bg-slate-50 text-slate-900"><div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
+ <header className="rounded-3xl bg-emerald-950 p-8 text-white"><h1 className="text-3xl font-bold">Catálogo Digital</h1><p className="mt-2">Escolha suas bebidas e envie seu pedido.</p></header>
+ <fieldset disabled={busy} className="space-y-4">
+ <label className="block">Distribuidora<select className="block w-full rounded-lg border bg-white p-3" value={store} onChange={e=>setStore(e.target.value)}><option value="">Selecione</option>{stores.map(s=><option key={s.id} value={s.id}>{s.nome}</option>)}</select></label>
+ <input className="w-full rounded-xl border bg-white p-3" placeholder="Buscar produtos" aria-label="Buscar produtos" value={query} onChange={e=>setQuery(e.target.value)}/>
+ <select aria-label="Categoria" className="rounded-lg border bg-white p-2" value={category} onChange={e=>setCategory(e.target.value)}><option value="">Todas as categorias</option>{[...new Set(items.map(p=>p.categoria||'Outros'))].map(c=><option key={c}>{c}</option>)}</select>
+ {loading?<p>Carregando…</p>:!store?<p>Nenhuma distribuidora disponível no momento.</p>:!items.length?<p>Nenhum produto publicado.</p>:null}
+ <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{items.filter(p=>(!category||(p.categoria||'Outros')===category)&&normalize(p.descricao).includes(normalize(query))).map(p=><article key={p.id} className="flex flex-col rounded-2xl border bg-white p-4">{p.imagem_url?<img className="aspect-square w-full rounded-xl object-contain" src={p.imagem_url} alt={p.descricao}/>:<div className="flex aspect-square items-center justify-center rounded-xl bg-emerald-50 text-4xl">📦</div>}<h2 className="mt-3 flex-1 font-semibold">{p.descricao}</h2><p>{p.unidade}</p><strong className="text-emerald-800">{money(p.preco_centavos)}</strong><div className="mt-3 flex items-center justify-between gap-2"><button className="rounded border px-3 py-2" onClick={()=>change(p,-1)} aria-label="Remover">−</button><span>{cart[p.id]||0}</span><button disabled={(cart[p.id]||0)>=Math.floor(p.estoque??0)} className="rounded bg-emerald-800 px-3 py-2 text-white disabled:opacity-40" onClick={()=>change(p,1)} aria-label="Adicionar">+</button></div>{(p.estoque??0)<1&&<small>Indisponível</small>}</article>)}</div>
+ <section className="space-y-3 rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold">Carrinho</h2>{selected.map(p=><p key={p.id}>{cart[p.id]} × {p.descricao} — {money(cart[p.id]*p.preco_centavos)}</p>)}<p className="font-bold">Subtotal: {money(total)}</p>
+ {!session?<div className="space-y-2"><h3>Entre para enviar seu pedido</h3><input type="email" aria-label="E-mail" placeholder="E-mail" className="block w-full rounded border p-2" value={email} onChange={e=>setEmail(e.target.value)}/><input type="password" aria-label="Senha" placeholder="Senha" className="block w-full rounded border p-2" value={password} onChange={e=>setPassword(e.target.value)}/><button disabled={!email||!password} className="rounded bg-emerald-800 p-3 text-white" onClick={()=>auth(false)}>Entrar</button> <button disabled={!email||password.length<8} className="rounded border p-3" onClick={()=>auth(true)}>Criar conta</button></div>:<><p>Conectado: {session.user.email}</p><button className="underline" onClick={async()=>{try{await sair(session.access_token)}finally{setSession(null);key.current=''}}}>Sair</button><textarea aria-label="Endereço de entrega" placeholder="Endereço completo de entrega" className="block w-full rounded border p-3" value={address} onChange={e=>{setAddress(e.target.value);key.current=''}}/><p className="text-sm">Disponibilidade e condições de entrega sujeitas à confirmação.</p><button disabled={!selected.length||address.trim().length<5} className="rounded bg-emerald-800 p-3 text-white disabled:opacity-40" onClick={checkout}>Enviar pedido</button></>}
+ </section></fieldset><p role="status" className="text-sm">{message}</p></div></main>
 }
