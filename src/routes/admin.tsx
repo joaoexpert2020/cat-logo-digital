@@ -1,46 +1,24 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { LayoutDashboard, Package, ShoppingBag, Truck, RefreshCw, Settings, Search, ArrowLeft } from "lucide-react";
-
-export const Route = createFileRoute("/admin")({ component: Admin });
-const sections = [
-  { name: "Visão geral", icon: LayoutDashboard },
-  { name: "Produtos", icon: Package },
-  { name: "Pedidos", icon: ShoppingBag },
-  { name: "Entregas", icon: Truck },
-  { name: "Integração ERP", icon: RefreshCw },
-  { name: "Configurações", icon: Settings },
-] as const;
-type Section = typeof sections[number]["name"];
-const demo = [
-  { code: "DEMO-001", name: "Água mineral 500 ml", category: "Águas", unit: "Unidade", price: 2 },
-  { code: "DEMO-002", name: "Refrigerante cola 2 L", category: "Refrigerantes", unit: "Unidade", price: 9.99 },
-  { code: "DEMO-003", name: "Suco de laranja 1 L", category: "Sucos", unit: "Unidade", price: 11.9 },
-  { code: "DEMO-004", name: "Água mineral 500 ml", category: "Águas", unit: "Fardo com 12", price: 19.9 },
-  { code: "DEMO-005", name: "Gelo 5 kg", category: "Gelo", unit: "Pacote", price: 15 },
-  { code: "DEMO-006", name: "Refrigerante guaraná 350 ml", category: "Refrigerantes", unit: "Caixa com 12", price: 39.9 },
-];
-const money = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-function Admin() {
-  const [section, setSection] = useState<Section>("Visão geral");
-  const [search, setSearch] = useState("");
-  const [hidden, setHidden] = useState<string[]>([]);
-  const filtered = demo.filter(p => (p.name + " " + p.code + " " + p.category).toLowerCase().includes(search.toLowerCase()));
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 lg:flex">
-      <aside className="border-b bg-emerald-950 p-5 text-white lg:w-64 lg:shrink-0">
-        <div className="mb-6 flex items-center gap-3"><Package/><div className="font-bold">Catálogo Digital<p className="text-xs font-normal text-emerald-200">Administração</p></div></div>
-        <nav aria-label="Administração" className="flex gap-2 overflow-x-auto lg:flex-col">{sections.map(({name,icon: Icon}) => <button key={name} type="button" aria-pressed={section===name} onClick={()=>setSection(name)} className={"flex shrink-0 items-center gap-3 rounded-lg px-3 py-3 text-left text-sm "+(section===name?"bg-emerald-800 text-white":"text-emerald-100 hover:bg-emerald-900")}><Icon size={18}/>{name}</button>)}</nav>
-        <a href="/" className="mt-6 flex items-center gap-2 text-sm text-emerald-200"><ArrowLeft size={16}/> Voltar ao catálogo</a>
-      </aside>
-      <section className="min-w-0 flex-1 p-4 sm:p-8">
-        <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Protótipo público sem autenticação. Dados fictícios; alterações locais não são persistidas nem afetam o catálogo.</div>
-        <h1 className="text-2xl font-bold">{section}</h1>
-        {section==="Visão geral" && <><p className="mt-2 text-slate-500">Resumo do ambiente demonstrativo.</p><div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[{label:"Produtos de exemplo",value:demo.length},{label:"Visíveis no protótipo",value:demo.length-hidden.length},{label:"Pedidos reais",value:0},{label:"Entregas reais",value:0}].map(item=><div key={item.label} className="rounded-xl border bg-white p-5"><p className="text-sm text-slate-500">{item.label}</p><p className="mt-3 text-3xl font-bold">{item.value}</p></div>)}</div><div className="mt-6 rounded-xl border bg-white p-5"><h2 className="font-semibold">Integração ERP</h2><p className="mt-2 text-sm text-slate-500">Não configurada. Nenhum dado real recebido.</p><button type="button" onClick={()=>setSection("Integração ERP")} className="mt-4 rounded-lg bg-emerald-800 px-4 py-2 text-sm text-white">Ver integração</button></div></>}
-        {section==="Produtos" && <><p className="mt-2 text-sm text-slate-500">Código, descrição, unidade e preço serão provenientes do ERP. Visibilidade será gerenciada no catálogo.</p><label className="my-5 flex items-center gap-2 rounded-lg border bg-white p-3"><Search size={18}/><input aria-label="Buscar produtos" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar código ou descrição" className="w-full outline-none"/></label><div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-100 text-slate-600"><tr>{["Código","Descrição","Categoria","Unidade","Preço","Estoque","Visibilidade"].map(h=><th key={h} className="whitespace-nowrap p-4">{h}</th>)}</tr></thead><tbody>{filtered.map(p=><tr key={p.code} className="border-t"><td className="p-4">{p.code}</td><td className="p-4 font-medium">{p.name}</td><td className="p-4">{p.category}</td><td className="p-4">{p.unit}</td><td className="whitespace-nowrap p-4">{money(p.price)}</td><td className="p-4">Não integrado</td><td className="p-4"><label className="flex items-center gap-2"><input type="checkbox" checked={!hidden.includes(p.code)} onChange={()=>setHidden(old=>old.includes(p.code)?old.filter(c=>c!==p.code):[...old,p.code])}/>{hidden.includes(p.code)?"Oculto":"Visível"}</label></td></tr>)}</tbody></table>{!filtered.length&&<p className="p-5 text-slate-500">Nenhum produto encontrado.</p>}</div></>}
-        {section==="Integração ERP" && <div className="mt-6 rounded-xl border bg-white p-5"><h2 className="font-semibold">Conexão não configurada</h2><p className="mt-2 text-sm text-slate-500">O futuro integrador local enviará dados por HTTPS. Nenhuma conexão direta ao MariaDB será feita pelo navegador.</p><dl className="mt-5 space-y-3 text-sm">{["Última sincronização","Produtos importados","Atualização de preços","Atualização de estoque","Pedidos enviados"].map(label=><div key={label} className="flex justify-between border-b pb-3"><dt>{label}</dt><dd className="text-slate-500">Não disponível</dd></div>)}</dl></div>}
-        {(section==="Pedidos"||section==="Entregas"||section==="Configurações")&&<div className="mt-6 rounded-xl border bg-white p-8 text-center text-slate-500">Módulo ainda não implementado.</div>}
-      </section>
-    </div>
-  );
+import { createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
+import { login, sair, request, avancarPedido, type Session, type Produto } from '@/lib/catalog-api'
+export const Route = createFileRoute('/admin')({component: Admin})
+type Member={empresa_id:string;papel:string}
+type Order={id:string;empresa_id:string;status:string;endereco:string;total_centavos:number;referencia_erp:string|null;pedido_itens:{descricao:string;quantidade:number;preco_centavos:number}[]}
+const labels:Record<string,string>={novo:'Novo',confirmado:'Confirmado',separacao:'Em separação',pronto:'Pronto',em_entrega:'Saiu para entrega',entregue:'Entregue',cancelado:'Cancelado'}
+const money=(n:number)=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+function Admin(){
+ const [session,S]=useState<Session|null>(null),[email,E]=useState(''),[password,P]=useState(''),[members,M]=useState<Member[]>([]),[company,C]=useState(''),[orders,O]=useState<Order[]>([]),[products,D]=useState<Produto[]>([]),[message,N]=useState(''),[busy,B]=useState(false),[tab,T]=useState('pedidos'),[refs,R]=useState<Record<string,string>>({}),[drivers,V]=useState<Record<string,string>>({})
+ const role=members.find(m=>m.empresa_id===company)?.papel
+ async function load(s:Session,id:string){const filter='empresa_id=eq.'+encodeURIComponent(id);const [o,p]=await Promise.all([request<Order[]>('/rest/v1/pedidos?select=id,empresa_id,status,endereco,total_centavos,referencia_erp,pedido_itens(descricao,quantidade,preco_centavos)&'+filter+'&order=criado_em.desc',{},s.access_token),request<Produto[]>('/rest/v1/produtos?select=*&'+filter+'&order=descricao',{},s.access_token)]);O(o);D(p)}
+ async function run(f:()=>Promise<void>){B(true);N('');try{await f()}catch(e){N((e as Error).message)}finally{B(false)}}
+ async function enter(){await run(async()=>{const s=await login(email,password);const m=(await request<Member[]>('/rest/v1/membros?select=empresa_id,papel',{},s.access_token)).filter(x=>['admin','operador','entregador'].includes(x.papel));if(!m.length){await sair(s.access_token);throw new Error('Usuário sem acesso operacional.')}S(s);M(m);C(m[0].empresa_id);P('');await load(s,m[0].empresa_id)})}
+ async function advance(o:Order,status:string){if(!session)return;await run(async()=>{await avancarPedido(session.access_token,o.id,status,refs[o.id]||null,drivers[o.id]||null);await load(session,company);N('Pedido atualizado.')})}
+ async function visibility(p:Produto){if(!session)return;await run(async()=>{await request('/rest/v1/produtos?id=eq.'+encodeURIComponent(p.id)+'&empresa_id=eq.'+encodeURIComponent(company),{method:'PATCH',body:JSON.stringify({ativo:!p.ativo})},session.access_token);await load(session,company)})}
+ return <main className="min-h-screen bg-slate-50 text-slate-900"><div className="mx-auto max-w-6xl space-y-5 p-5"><header className="rounded-2xl bg-emerald-950 p-6 text-white"><h1 className="text-2xl font-bold">Painel operacional</h1><a href="/" className="underline">Voltar ao catálogo</a></header><fieldset disabled={busy} className="space-y-4">
+ {!session?<section className="mx-auto max-w-md space-y-3 rounded-xl border bg-white p-5"><h2 className="font-bold">Acesso da equipe</h2><input aria-label="E-mail" type="email" className="w-full rounded border p-3" placeholder="E-mail" value={email} onChange={e=>E(e.target.value)}/><input aria-label="Senha" type="password" className="w-full rounded border p-3" placeholder="Senha" value={password} onChange={e=>P(e.target.value)}/><button className="rounded bg-emerald-800 p-3 text-white" onClick={enter}>Entrar</button></section>:<>
+ <div className="flex flex-wrap items-center gap-3"><select aria-label="Empresa" className="rounded border bg-white p-2" value={company} onChange={e=>{const id=e.target.value;C(id);O([]);D([]);void run(()=>load(session,id))}}>{members.map(m=><option key={m.empresa_id} value={m.empresa_id}>{m.empresa_id} — {m.papel}</option>)}</select><button className="rounded border p-2" onClick={()=>run(()=>load(session,company))}>Atualizar</button><button className="underline" onClick={()=>run(async()=>{try{await sair(session.access_token)}finally{S(null);M([]);O([]);D([]);C('')}})}>Sair</button></div>
+ <nav className="flex gap-3"><button className="rounded bg-emerald-800 p-2 text-white" onClick={()=>T('pedidos')}>Pedidos e entregas</button>{role!=='entregador'&&<button className="rounded border p-2" onClick={()=>T('produtos')}>Produtos</button>}</nav>
+ {tab==='produtos'&&role!=='entregador'?<section className="space-y-2">{products.map(p=><article key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded border bg-white p-4"><div><strong>{p.descricao}</strong><p>{p.codigo_erp} · {p.unidade} · {money(p.preco_centavos)} · Estoque: {p.estoque??'—'}</p><small>{p.ativo_erp?'Ativo no ERP':'Inativo no ERP'}</small></div><button disabled={role!=='admin'} className="rounded border p-2" onClick={()=>visibility(p)}>{p.ativo?'Ocultar':'Publicar'}</button></article>)}{!products.length&&<p>Nenhum produto importado.</p>}</section>:<section className="space-y-3">{orders.map(o=><article key={o.id} className="space-y-3 rounded-xl border bg-white p-4"><div className="flex flex-wrap justify-between gap-2"><strong>{labels[o.status]||o.status}</strong><strong>{money(o.total_centavos)}</strong></div><p className="text-xs">{o.id}</p><p>{o.endereco}</p>{o.pedido_itens.map((i,n)=><p key={n}>{i.quantidade} × {i.descricao}</p>)}{o.referencia_erp&&<p>Venda ERP: {o.referencia_erp}</p>}
+ {role==='entregador'?o.status==='em_entrega'&&<button className="rounded bg-emerald-800 p-2 text-white" onClick={()=>advance(o,'entregue')}>Confirmar entrega</button>:<div className="flex flex-wrap gap-2">{o.status==='novo'&&<><input aria-label="Referência ERP" placeholder="Referência da venda ERP" className="rounded border p-2" value={refs[o.id]||''} onChange={e=>R(v=>({...v,[o.id]:e.target.value}))}/><button disabled={!refs[o.id]?.trim()} className="rounded bg-emerald-800 p-2 text-white" onClick={()=>advance(o,'confirmado')}>Confirmar</button><button className="rounded border p-2" onClick={()=>advance(o,'cancelado')}>Cancelar</button></>}{o.status==='confirmado'&&<button onClick={()=>advance(o,'separacao')}>Iniciar separação</button>}{o.status==='separacao'&&<button onClick={()=>advance(o,'pronto')}>Marcar pronto</button>}{o.status==='pronto'&&<><input aria-label="ID do entregador" placeholder="UUID do entregador" className="rounded border p-2" value={drivers[o.id]||''} onChange={e=>V(v=>({...v,[o.id]:e.target.value}))}/><button disabled={!drivers[o.id]} onClick={()=>advance(o,'em_entrega')}>Despachar</button></>}</div>}</article>)}{!orders.length&&<p>Nenhum pedido disponível.</p>}</section>}
+ </>}</fieldset><p role="status">{busy?'Processando…':message}</p></div></main>
 }
