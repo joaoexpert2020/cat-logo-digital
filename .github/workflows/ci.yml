@@ -1,0 +1,26 @@
+name: Validacao do catalogo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Testes
+        run: bun run test
+      - name: TypeScript
+        if: ${{ !cancelled() }}
+        run: bunx tsc --noEmit
+      - name: Compilacao
+        if: ${{ !cancelled() }}
+        run: bun run build
